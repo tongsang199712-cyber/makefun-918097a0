@@ -49,6 +49,13 @@ def deliver():
     # metadata could carry over a read-only mode from the repo mount.
     out_path.write_bytes(blob)
     out_path.chmod(0o644)
+    # Read the size back so a truncated write fails loudly here rather
+    # than surfacing later as a mysteriously broken picture.
+    written = out_path.stat().st_size
+    if written != len(blob):
+        raise RuntimeError(
+            f"short write to {out_path}: {written} of {len(blob)} bytes"
+        )
     print(f"delivered {out_path} ({len(blob)} bytes)")
 
 
